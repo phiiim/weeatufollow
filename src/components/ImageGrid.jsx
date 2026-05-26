@@ -1,65 +1,32 @@
-import { useRef } from 'react';
+import { useRef } from 'react'
 
-export default function ImageGrid({ images, onAdd, onRemove, editable = false }) {
-  const inputRef = useRef();
+export default function ImageGrid({ images = [], onAdd, onRemove, editable = false }) {
+  const inputRef = useRef()
 
   const handleFiles = (e) => {
     Array.from(e.target.files).forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = (ev) => onAdd && onAdd(ev.target.result);
-      reader.readAsDataURL(file);
-    });
-    // Reset so same file can be re-selected
-    e.target.value = '';
-  };
+      const reader = new FileReader()
+      reader.onload = (ev) => onAdd?.(ev.target.result)
+      reader.readAsDataURL(file)
+    })
+    e.target.value = ''
+  }
 
-  if (!images.length && !editable) return null;
+  if (!images.length && !editable) return null
 
   return (
-    <div style={{ marginTop: 10 }}>
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: 6,
-        }}
-      >
+    <div className="mt-2.5">
+      <div className="grid grid-cols-3 gap-1.5">
         {images.map((img, i) => (
-          <div
-            key={i}
-            style={{
-              position: 'relative',
-              aspectRatio: '1',
-              borderRadius: 10,
-              overflow: 'hidden',
-              background: '#f0e0d0',
-            }}
-          >
-            <img
-              src={img}
-              alt={`Visit photo ${i + 1}`}
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            />
+          <div key={i} className="relative aspect-square rounded-xl overflow-hidden bg-orange-pale">
+            <img src={img} alt={`Photo ${i + 1}`} className="w-full h-full object-cover" />
             {editable && (
               <button
-                onClick={() => onRemove && onRemove(i)}
+                onClick={() => onRemove?.(i)}
+                className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60
+                           text-white text-sm leading-5 text-center border-none cursor-pointer
+                           flex items-center justify-center hover:bg-black/80 transition-colors"
                 aria-label="Remove photo"
-                style={{
-                  position: 'absolute',
-                  top: 4,
-                  right: 4,
-                  background: 'rgba(0,0,0,0.55)',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '50%',
-                  width: 22,
-                  height: 22,
-                  fontSize: 14,
-                  lineHeight: '22px',
-                  textAlign: 'center',
-                  padding: 0,
-                  cursor: 'pointer',
-                }}
               >
                 ×
               </button>
@@ -70,24 +37,13 @@ export default function ImageGrid({ images, onAdd, onRemove, editable = false })
         {editable && (
           <button
             onClick={() => inputRef.current.click()}
-            style={{
-              aspectRatio: '1',
-              borderRadius: 10,
-              border: '2px dashed var(--border)',
-              background: 'var(--warm)',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--text-soft)',
-              fontSize: 11,
-              fontWeight: 600,
-              gap: 4,
-              cursor: 'pointer',
-            }}
+            className="aspect-square rounded-xl border-2 border-dashed border-[#F0E0D0]
+                       bg-warm flex flex-col items-center justify-center gap-1
+                       text-[11px] font-semibold text-brown-light
+                       hover:border-orange-light hover:bg-orange-pale transition-colors cursor-pointer"
           >
-            <span style={{ fontSize: 22 }}>📷</span>
-            Add
+            <span className="text-2xl">📷</span>
+            <span>Add</span>
           </button>
         )}
       </div>
@@ -97,9 +53,9 @@ export default function ImageGrid({ images, onAdd, onRemove, editable = false })
         type="file"
         accept="image/*"
         multiple
-        style={{ display: 'none' }}
+        className="hidden"
         onChange={handleFiles}
       />
     </div>
-  );
+  )
 }

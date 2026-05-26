@@ -1,251 +1,191 @@
-import { useState } from 'react';
-import { GROUPS, NEARBY, CUISINES, CUISINE_ICONS } from '../data';
-import Stars from './Stars';
-import ImageGrid from './ImageGrid';
+import { useState } from 'react'
+import { GROUPS, NEARBY, CUISINES, CUISINE_ICONS } from '../data'
+import Stars from './Stars'
+import ImageGrid from './ImageGrid'
 
-const EMPTY_VISIT = {
-  name: '',
-  address: '',
-  cuisine: 'Japanese',
-  rating: 5,
-  group: 'couple',
-  notes: '',
+const BLANK = {
+  name: '', address: '', cuisine: 'Japanese',
+  rating: 5, group: 'couple', notes: '',
   visitDate: new Date().toISOString().slice(0, 10),
   images: [],
-};
+}
 
 export default function AddVisitModal({ onSave, onClose }) {
-  const [step, setStep] = useState(1);
-  const [searchQ, setSearchQ] = useState('');
-  const [visit, setVisit] = useState(EMPTY_VISIT);
+  const [step, setStep] = useState(1)
+  const [searchQ, setSearchQ] = useState('')
+  const [v, setV] = useState(BLANK)
+  const set = (k, val) => setV((prev) => ({ ...prev, [k]: val }))
 
-  const set = (key, val) => setVisit((v) => ({ ...v, [key]: val }));
+  const filtered = NEARBY.filter(
+    (r) => !searchQ || r.name.toLowerCase().includes(searchQ.toLowerCase())
+  )
 
   function pickNearby(r) {
-    setVisit((v) => ({ ...v, name: r.name, address: r.address, cuisine: r.cuisine }));
-    setStep(2);
+    setV((prev) => ({ ...prev, name: r.name, address: r.address, cuisine: r.cuisine }))
+    setStep(2)
   }
 
   function handleSave() {
     onSave({
-      ...visit,
+      ...v,
       id: Date.now(),
       partnerRating: null,
       googleRating: parseFloat((Math.random() * 1.5 + 3.5).toFixed(1)),
       lat: 51.47 + Math.random() * 0.025,
       lng: 0.27 + Math.random() * 0.08,
-    });
+    })
   }
-
-  const filteredNearby = NEARBY.filter(
-    (r) => !searchQ || r.name.toLowerCase().includes(searchQ.toLowerCase())
-  );
 
   return (
     <div
-      style={{
-        position: 'fixed', inset: 0,
-        background: 'rgba(26,10,0,0.6)',
-        zIndex: 200,
-        display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
-      }}
+      className="fixed inset-0 bg-brown/60 z-50 flex items-end justify-center"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div
-        className="slide-up"
-        style={{
-          background: 'var(--cream)',
-          borderRadius: '24px 24px 0 0',
-          width: '100%',
-          maxWidth: 480,
-          maxHeight: '92vh',
-          overflowY: 'auto',
-          padding: 20,
-        }}
-      >
-        {/* Handle bar */}
-        <div style={{ width: 36, height: 4, background: 'var(--border)', borderRadius: 2, margin: '0 auto 18px' }} />
+      <div className="animate-slide-up bg-cream rounded-t-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5">
+        {/* Handle */}
+        <div className="w-9 h-1 bg-[#F0E0D0] rounded-full mx-auto mb-5" />
 
         {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-          <h2 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 900, fontSize: 20, color: 'var(--brown)', margin: 0 }}>
+        <div className="flex justify-between items-center mb-5">
+          <h2 className="font-display font-black text-xl text-brown">
             {step === 1 ? 'Find a restaurant 🔍' : 'Your visit details ✍️'}
           </h2>
           <button
             onClick={onClose}
-            style={{ background: 'var(--warm)', border: 'none', borderRadius: 999, width: 32, height: 32, fontSize: 18, color: 'var(--text-mid)', cursor: 'pointer' }}
+            className="w-8 h-8 rounded-full bg-warm border-none text-brown-mid
+                       flex items-center justify-center text-lg cursor-pointer
+                       hover:bg-orange-pale transition-colors"
           >
             ×
           </button>
         </div>
 
-        {/* STEP 1 — Search */}
+        {/* ── STEP 1 ── */}
         {step === 1 && (
           <div>
             <input
               value={searchQ}
               onChange={(e) => setSearchQ(e.target.value)}
               placeholder="Search a restaurant name…"
-              style={{
-                width: '100%', padding: '12px 14px',
-                border: '1.5px solid var(--border)', borderRadius: 12,
-                fontSize: 14, marginBottom: 14, boxSizing: 'border-box', outline: 'none',
-                background: 'white',
-              }}
+              className="input-field mb-3.5"
             />
 
-            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-soft)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>
+            <p className="text-[11px] font-bold text-brown-light uppercase tracking-wide mb-2">
               📍 Nearby places
-            </div>
+            </p>
 
-            {filteredNearby.map((r, i) => (
-              <div
+            {filtered.map((r, i) => (
+              <button
                 key={i}
                 onClick={() => pickNearby(r)}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 12,
-                  padding: '12px 14px',
-                  background: 'white', borderRadius: 14, marginBottom: 8,
-                  cursor: 'pointer', border: '1.5px solid var(--border)',
-                  boxShadow: 'var(--shadow)',
-                }}
+                className="flex items-center gap-3 w-full text-left
+                           bg-white rounded-2xl border border-[#F0E0D0] shadow-card
+                           px-3.5 py-3 mb-2 cursor-pointer
+                           hover:border-orange-light hover:shadow-card-hover transition-all duration-150"
               >
-                <span style={{ fontSize: 26 }}>{CUISINE_ICONS[r.cuisine] || '🍽️'}</span>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--brown)' }}>{r.name}</div>
-                  <div style={{ fontSize: 12, color: 'var(--text-soft)' }}>{r.address}</div>
+                <span className="text-2xl">{CUISINE_ICONS[r.cuisine] || '🍽️'}</span>
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold text-sm text-brown truncate">{r.name}</p>
+                  <p className="text-xs text-brown-light truncate">{r.address}</p>
                 </div>
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: 11, color: 'var(--orange)', fontWeight: 700 }}>{r.dist}</div>
-                  <div style={{ fontSize: 11, color: 'var(--gold)' }}>★ {r.googleRating}</div>
+                <div className="text-right flex-shrink-0">
+                  <p className="text-[11px] font-bold text-orange">{r.dist}</p>
+                  <p className="text-[11px] text-gold">★ {r.googleRating}</p>
                 </div>
-              </div>
+              </button>
             ))}
 
             <button
               onClick={() => setStep(2)}
-              style={{
-                width: '100%', padding: '12px 0',
-                background: 'none', border: '2px dashed var(--border)',
-                borderRadius: 12, color: 'var(--text-mid)',
-                fontWeight: 700, fontSize: 14, marginTop: 4,
-              }}
+              className="w-full py-3 mt-1 rounded-xl border-2 border-dashed border-[#F0E0D0]
+                         bg-transparent text-brown-mid font-bold text-sm
+                         hover:border-orange-light hover:bg-orange-pale transition-colors cursor-pointer"
             >
               ✏️ Enter manually
             </button>
           </div>
         )}
 
-        {/* STEP 2 — Details */}
+        {/* ── STEP 2 ── */}
         {step === 2 && (
           <div>
+            {/* Text fields */}
             {[
               ['Restaurant name *', 'name', 'text'],
               ['Address', 'address', 'text'],
               ['Visit date', 'visitDate', 'date'],
             ].map(([label, key, type]) => (
-              <div key={key} style={{ marginBottom: 12 }}>
-                <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-mid)', display: 'block', marginBottom: 4 }}>
-                  {label}
-                </label>
+              <div key={key} className="mb-3">
+                <label className="block text-xs font-bold text-brown-mid mb-1">{label}</label>
                 <input
                   type={type}
-                  value={visit[key]}
+                  value={v[key]}
                   onChange={(e) => set(key, e.target.value)}
-                  style={{
-                    width: '100%', padding: '11px 14px',
-                    border: '1.5px solid var(--border)', borderRadius: 12,
-                    fontSize: 14, boxSizing: 'border-box', outline: 'none',
-                    background: 'white',
-                  }}
+                  className="input-field"
                 />
               </div>
             ))}
 
-            <div style={{ marginBottom: 12 }}>
-              <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-mid)', display: 'block', marginBottom: 4 }}>
-                Cuisine
-              </label>
+            {/* Cuisine */}
+            <div className="mb-3">
+              <label className="block text-xs font-bold text-brown-mid mb-1">Cuisine</label>
               <select
-                value={visit.cuisine}
+                value={v.cuisine}
                 onChange={(e) => set('cuisine', e.target.value)}
-                style={{
-                  width: '100%', padding: '11px 14px',
-                  border: '1.5px solid var(--border)', borderRadius: 12,
-                  fontSize: 14, boxSizing: 'border-box', outline: 'none',
-                  background: 'white',
-                }}
+                className="input-field"
               >
                 {CUISINES.map((c) => <option key={c}>{c}</option>)}
               </select>
             </div>
 
-            <div style={{ marginBottom: 12 }}>
-              <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-mid)', display: 'block', marginBottom: 4 }}>
-                Notes
-              </label>
+            {/* Notes */}
+            <div className="mb-3">
+              <label className="block text-xs font-bold text-brown-mid mb-1">Notes</label>
               <textarea
-                value={visit.notes}
+                value={v.notes}
                 onChange={(e) => set('notes', e.target.value)}
                 rows={2}
                 placeholder="How was it? What did you order?"
-                style={{
-                  width: '100%', padding: '11px 14px',
-                  border: '1.5px solid var(--border)', borderRadius: 12,
-                  fontSize: 14, boxSizing: 'border-box', outline: 'none',
-                  resize: 'none', background: 'white',
-                }}
+                className="input-field resize-none"
               />
             </div>
 
-            <div style={{ marginBottom: 12 }}>
-              <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-mid)', display: 'block', marginBottom: 6 }}>
-                Your rating
-              </label>
-              <Stars value={visit.rating} onChange={(r) => set('rating', r)} size={30} />
+            {/* Rating */}
+            <div className="mb-3">
+              <label className="block text-xs font-bold text-brown-mid mb-1.5">Your rating</label>
+              <Stars value={v.rating} onChange={(r) => set('rating', r)} size={30} />
             </div>
 
-            {/* Photo upload */}
-            <div style={{ marginBottom: 14 }}>
-              <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-mid)', display: 'block', marginBottom: 6 }}>
-                📸 Photos
-              </label>
+            {/* Photos */}
+            <div className="mb-3.5">
+              <label className="block text-xs font-bold text-brown-mid mb-1.5">📸 Photos</label>
               <ImageGrid
-                images={visit.images}
-                onAdd={(url) => set('images', [...visit.images, url])}
-                onRemove={(i) => set('images', visit.images.filter((_, j) => j !== i))}
-                editable={true}
+                images={v.images}
+                onAdd={(url) => set('images', [...v.images, url])}
+                onRemove={(i) => set('images', v.images.filter((_, j) => j !== i))}
+                editable
               />
-              {visit.images.length === 0 && (
-                <div
-                  style={{
-                    textAlign: 'center', padding: '14px 0',
-                    color: 'var(--text-soft)', fontSize: 13,
-                    background: 'var(--warm)', borderRadius: 12,
-                    border: '1.5px dashed var(--border)',
-                  }}
-                >
-                  No photos yet — tap the camera to add
+              {v.images.length === 0 && (
+                <div className="text-center py-3.5 text-brown-light text-[13px]
+                                bg-warm rounded-xl border-2 border-dashed border-[#F0E0D0] mt-2">
+                  No photos yet — tap the camera above to add
                 </div>
               )}
             </div>
 
-            <div style={{ marginBottom: 20 }}>
-              <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-mid)', display: 'block', marginBottom: 8 }}>
-                Who did you go with?
-              </label>
-              <div style={{ display: 'flex', gap: 8 }}>
+            {/* Group picker */}
+            <div className="mb-5">
+              <label className="block text-xs font-bold text-brown-mid mb-2">Who did you go with?</label>
+              <div className="flex gap-2">
                 {GROUPS.map((g) => (
                   <button
                     key={g.id}
                     onClick={() => set('group', g.id)}
+                    className="flex-1 py-2.5 rounded-xl border-2 font-bold text-[13px] cursor-pointer transition-all duration-150"
                     style={{
-                      flex: 1, padding: '10px 8px', borderRadius: 12,
-                      border: '2px solid',
-                      borderColor: visit.group === g.id ? g.color : 'var(--border)',
-                      background: visit.group === g.id ? g.color + '15' : 'white',
-                      color: visit.group === g.id ? g.color : 'var(--text-soft)',
-                      fontWeight: 700, fontSize: 13,
+                      borderColor: v.group === g.id ? g.color : '#F0E0D0',
+                      background: v.group === g.id ? g.color + '18' : 'white',
+                      color: v.group === g.id ? g.color : '#A0614A',
                     }}
                   >
                     {g.emoji} {g.name}
@@ -254,27 +194,25 @@ export default function AddVisitModal({ onSave, onClose }) {
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: 10 }}>
+            {/* Actions */}
+            <div className="flex gap-2.5">
               <button
                 onClick={() => setStep(1)}
-                style={{
-                  flex: 1, padding: '13px 0', borderRadius: 12,
-                  border: '1.5px solid var(--border)',
-                  background: 'white', color: 'var(--text-mid)',
-                  fontWeight: 700, fontSize: 14,
-                }}
+                className="flex-1 py-3 rounded-xl border border-[#F0E0D0] bg-white
+                           text-brown-mid font-bold text-sm cursor-pointer
+                           hover:bg-warm transition-colors"
               >
                 ← Back
               </button>
               <button
                 onClick={handleSave}
-                disabled={!visit.name}
+                disabled={!v.name}
+                className="flex-[2] py-3 rounded-xl border-none font-bold text-sm text-white
+                           transition-all duration-150"
                 style={{
-                  flex: 2, padding: '13px 0', borderRadius: 12,
-                  border: 'none',
-                  background: visit.name ? 'var(--orange)' : 'var(--border)',
-                  color: 'white', fontWeight: 700, fontSize: 14,
-                  boxShadow: visit.name ? '0 4px 12px rgba(255,107,44,0.35)' : 'none',
+                  background: v.name ? '#FF6B2C' : '#F0E0D0',
+                  boxShadow: v.name ? '0 4px 12px rgba(255,107,44,0.35)' : 'none',
+                  cursor: v.name ? 'pointer' : 'not-allowed',
                 }}
               >
                 Save visit ✓
@@ -284,5 +222,5 @@ export default function AddVisitModal({ onSave, onClose }) {
         )}
       </div>
     </div>
-  );
+  )
 }

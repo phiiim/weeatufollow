@@ -1,162 +1,133 @@
-import { useState } from 'react';
-import { GROUPS, CUISINE_ICONS } from '../data';
-import Stars from './Stars';
+import { useState } from 'react'
+import { GROUPS, CUISINE_ICONS } from '../data'
+import Stars from './Stars'
 
-export default function DetailModal({ restaurant, onClose, onDelete }) {
-  const [lightbox, setLightbox] = useState(null);
-  const group = GROUPS.find((g) => g.id === restaurant.group);
+export default function DetailModal({ restaurant: r, onClose, onDelete }) {
+  const [lightbox, setLightbox] = useState(null)
+  const group = GROUPS.find((g) => g.id === r.group)
 
   return (
     <>
       <div
-        style={{
-          position: 'fixed', inset: 0,
-          background: 'rgba(26,10,0,0.6)',
-          zIndex: 200,
-          display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
-        }}
+        className="fixed inset-0 bg-brown/60 z-50 flex items-end justify-center"
         onClick={(e) => e.target === e.currentTarget && onClose()}
       >
-        <div
-          className="slide-up"
-          style={{
-            background: 'var(--cream)',
-            borderRadius: '24px 24px 0 0',
-            width: '100%', maxWidth: 480,
-            maxHeight: '90vh', overflowY: 'auto',
-          }}
-        >
-          {/* Handle */}
-          <div style={{ width: 36, height: 4, background: 'var(--border)', borderRadius: 2, margin: '12px auto 0' }} />
+        <div className="animate-slide-up bg-cream rounded-t-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
 
-          {/* Hero image or emoji banner */}
-          {restaurant.images?.length > 0 ? (
-            <div style={{ position: 'relative', height: 220, overflow: 'hidden' }}>
-              <img
-                src={restaurant.images[0]}
-                alt={restaurant.name}
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-              />
-              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(26,10,0,0.65), transparent)' }} />
+          {/* Handle */}
+          <div className="w-9 h-1 bg-[#F0E0D0] rounded-full mx-auto mt-3" />
+
+          {/* Hero */}
+          {r.images?.length > 0 ? (
+            <div className="relative h-56 overflow-hidden mt-1">
+              <img src={r.images[0]} alt={r.name} className="w-full h-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-brown/60 to-transparent" />
               <button
                 onClick={onClose}
-                style={{
-                  position: 'absolute', top: 12, right: 12,
-                  background: 'rgba(0,0,0,0.5)', color: 'white',
-                  border: 'none', borderRadius: '50%',
-                  width: 32, height: 32, fontSize: 18, cursor: 'pointer',
-                }}
+                className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50
+                           text-white border-none flex items-center justify-center text-lg cursor-pointer"
               >
                 ×
               </button>
-              <div style={{ position: 'absolute', bottom: 14, left: 16, right: 52 }}>
-                <h2 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 900, fontSize: 20, color: 'white', margin: 0 }}>
-                  {restaurant.name}
-                </h2>
-                <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.8)', marginTop: 2 }}>{restaurant.address}</div>
+              <div className="absolute bottom-3.5 left-4 right-12">
+                <h2 className="font-display font-black text-xl text-white">{r.name}</h2>
+                <p className="text-xs text-white/80 mt-0.5">{r.address}</p>
               </div>
             </div>
           ) : (
-            <div style={{ background: 'var(--warm)', height: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 46, position: 'relative' }}>
-              {CUISINE_ICONS[restaurant.cuisine] || '🍽️'}
+            <div className="relative h-24 bg-warm flex items-center justify-center text-5xl mt-1">
+              {CUISINE_ICONS[r.cuisine] || '🍽️'}
               <button
                 onClick={onClose}
-                style={{
-                  position: 'absolute', top: 12, right: 12,
-                  background: 'var(--border)', border: 'none', borderRadius: '50%',
-                  width: 32, height: 32, fontSize: 18, color: 'var(--text-mid)', cursor: 'pointer',
-                }}
+                className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#F0E0D0]
+                           border-none text-brown-mid flex items-center justify-center text-lg cursor-pointer"
               >
                 ×
               </button>
             </div>
           )}
 
-          <div style={{ padding: '16px 18px 24px' }}>
-            {/* Name + address (only if no hero image) */}
-            {!(restaurant.images?.length > 0) && (
-              <div style={{ marginBottom: 14 }}>
-                <h2 style={{ fontFamily: "'Playfair Display', serif", fontWeight: 900, fontSize: 20, color: 'var(--brown)', margin: 0 }}>
-                  {restaurant.name}
-                </h2>
-                <div style={{ fontSize: 12, color: 'var(--text-soft)', marginTop: 2 }}>{restaurant.address}</div>
+          <div className="p-4 pb-6">
+            {/* Title when no hero */}
+            {!r.images?.length && (
+              <div className="mb-3">
+                <h2 className="font-display font-black text-xl text-brown">{r.name}</h2>
+                <p className="text-xs text-brown-light mt-0.5">{r.address}</p>
               </div>
             )}
 
-            {/* Rating cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
-              <div style={{ background: 'var(--orange-pale)', borderRadius: 12, padding: 12 }}>
-                <div style={{ fontSize: 11, color: 'var(--orange-light)', fontWeight: 700, marginBottom: 5 }}>YOUR RATING</div>
-                <Stars value={restaurant.rating} size={20} />
+            {/* Rating grid */}
+            <div className="grid grid-cols-2 gap-2.5 mb-3">
+              <div className="bg-orange-pale rounded-xl p-3">
+                <p className="text-[11px] font-bold text-orange-light mb-1.5">YOUR RATING</p>
+                <Stars value={r.rating} size={20} />
               </div>
-              <div style={{ background: 'var(--warm)', borderRadius: 12, padding: 12 }}>
-                <div style={{ fontSize: 11, color: 'var(--text-soft)', fontWeight: 700, marginBottom: 5 }}>GOOGLE</div>
-                <div style={{ fontFamily: "'Playfair Display', serif", fontWeight: 900, fontSize: 22, color: 'var(--gold)' }}>
-                  ★ {restaurant.googleRating}
-                </div>
+              <div className="bg-warm rounded-xl p-3">
+                <p className="text-[11px] font-bold text-brown-light mb-1">GOOGLE</p>
+                <p className="font-display font-black text-2xl text-gold">★ {r.googleRating}</p>
               </div>
             </div>
 
             {/* Partner rating */}
-            {restaurant.partnerRating && (
-              <div style={{ background: 'var(--sage-light)', borderRadius: 12, padding: 12, marginBottom: 12 }}>
-                <div style={{ fontSize: 11, color: 'var(--sage)', fontWeight: 700, marginBottom: 5 }}>
+            {r.partnerRating && (
+              <div className="bg-sage-light rounded-xl p-3 mb-3">
+                <p className="text-[11px] font-bold text-sage mb-1.5">
                   {group?.members[1]?.toUpperCase()}'S RATING
-                </div>
-                <Stars value={restaurant.partnerRating} size={18} />
+                </p>
+                <Stars value={r.partnerRating} size={18} />
               </div>
             )}
 
             {/* Notes */}
-            {restaurant.notes && (
-              <div style={{ background: 'white', borderRadius: 12, padding: 12, marginBottom: 12, border: '1px solid var(--border)' }}>
-                <p style={{ fontSize: 13, color: 'var(--text-mid)', fontStyle: 'italic', lineHeight: 1.6, margin: 0 }}>
-                  "{restaurant.notes}"
-                </p>
+            {r.notes && (
+              <div className="bg-white rounded-xl border border-[#F0E0D0] p-3 mb-3">
+                <p className="text-sm text-brown-mid italic leading-relaxed">"{r.notes}"</p>
               </div>
             )}
 
             {/* Photo gallery */}
-            {restaurant.images?.length > 1 && (
-              <div style={{ marginBottom: 12 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-soft)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>
+            {r.images?.length > 1 && (
+              <div className="mb-3">
+                <p className="text-[11px] font-bold text-brown-light uppercase tracking-wide mb-2">
                   All photos
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
-                  {restaurant.images.map((img, i) => (
+                </p>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {r.images.map((img, i) => (
                     <div
                       key={i}
                       onClick={() => setLightbox(img)}
-                      style={{ aspectRatio: '1', borderRadius: 10, overflow: 'hidden', cursor: 'pointer' }}
+                      className="aspect-square rounded-xl overflow-hidden cursor-pointer
+                                 hover:opacity-90 transition-opacity"
                     >
-                      <img src={img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <img src={img} alt="" className="w-full h-full object-cover" />
                     </div>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Meta row */}
-            <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
-              <div style={{ flex: 1, padding: 10, background: group?.color + '15', borderRadius: 12, textAlign: 'center' }}>
-                <div style={{ fontSize: 11, color: 'var(--text-soft)', fontWeight: 700 }}>GROUP</div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: group?.color, marginTop: 2 }}>
-                  {restaurant.group === 'couple' ? '❤️' : '👥'} {group?.name}
-                </div>
+            {/* Meta */}
+            <div className="flex gap-2 mb-3.5">
+              <div
+                className="flex-1 p-2.5 rounded-xl text-center"
+                style={{ background: group?.color + '15' }}
+              >
+                <p className="text-[11px] font-bold text-brown-light">GROUP</p>
+                <p className="text-sm font-bold mt-0.5" style={{ color: group?.color }}>
+                  {r.group === 'couple' ? '❤️' : '👥'} {group?.name}
+                </p>
               </div>
-              <div style={{ flex: 1, padding: 10, background: 'var(--warm)', borderRadius: 12, textAlign: 'center' }}>
-                <div style={{ fontSize: 11, color: 'var(--text-soft)', fontWeight: 700 }}>DATE</div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--brown)', marginTop: 2 }}>{restaurant.visitDate}</div>
+              <div className="flex-1 p-2.5 rounded-xl bg-warm text-center">
+                <p className="text-[11px] font-bold text-brown-light">DATE</p>
+                <p className="text-sm font-bold text-brown mt-0.5">{r.visitDate}</p>
               </div>
             </div>
 
             <button
-              onClick={() => onDelete(restaurant.id)}
-              style={{
-                width: '100%', padding: 12, borderRadius: 12,
-                border: '1.5px solid #FFE0E0', background: 'white',
-                color: '#D94040', fontWeight: 700, fontSize: 14, cursor: 'pointer',
-              }}
+              onClick={() => onDelete(r.id)}
+              className="w-full py-3 rounded-xl border border-red-100 bg-white
+                         text-red-500 font-bold text-sm cursor-pointer
+                         hover:bg-red-50 transition-colors"
             >
               🗑️ Remove this visit
             </button>
@@ -168,29 +139,20 @@ export default function DetailModal({ restaurant, onClose, onDelete }) {
       {lightbox && (
         <div
           onClick={() => setLightbox(null)}
-          className="fade-in"
-          style={{
-            position: 'fixed', inset: 0,
-            background: 'rgba(0,0,0,0.92)',
-            zIndex: 300,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            padding: 20,
-          }}
+          className="fixed inset-0 bg-black/92 z-[60] animate-fade-in
+                     flex items-center justify-center p-5"
         >
-          <img src={lightbox} alt="" style={{ maxWidth: '100%', maxHeight: '90vh', borderRadius: 12, objectFit: 'contain' }} />
+          <img src={lightbox} alt="" className="max-w-full max-h-[90vh] rounded-xl object-contain" />
           <button
             onClick={() => setLightbox(null)}
-            style={{
-              position: 'absolute', top: 16, right: 16,
-              background: 'rgba(255,255,255,0.15)', border: 'none',
-              color: 'white', borderRadius: '50%',
-              width: 36, height: 36, fontSize: 20, cursor: 'pointer',
-            }}
+            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/15
+                       text-white border-none flex items-center justify-center
+                       text-xl cursor-pointer hover:bg-white/25 transition-colors"
           >
             ×
           </button>
         </div>
       )}
     </>
-  );
+  )
 }
