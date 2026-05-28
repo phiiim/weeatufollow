@@ -8,11 +8,11 @@ export const SAMPLE_RESTAURANTS = [
     partnerRating: 4,
     notes: 'Best broth ever — rich and silky. Will definitely be back!',
     visitDate: '2026-05-18',
-    group: 'couple',
+    group: null,
     images: [],
     lat: 51.475,
     lng: 0.323,
-    googleRating: 4.5,
+    googleRating: null,
   },
   {
     id: 2,
@@ -23,11 +23,11 @@ export const SAMPLE_RESTAURANTS = [
     partnerRating: 4,
     notes: 'Sourdough perfection. The number 4 is elite.',
     visitDate: '2026-05-10',
-    group: 'friends',
+    group: null,
     images: [],
     lat: 51.489,
     lng: 0.278,
-    googleRating: 4.3,
+    googleRating: null,
   },
   {
     id: 3,
@@ -38,11 +38,11 @@ export const SAMPLE_RESTAURANTS = [
     partnerRating: 4,
     notes: 'Good fun but a bit pricey for the portions.',
     visitDate: '2026-05-02',
-    group: 'couple',
+    group: null,
     images: [],
     lat: 51.487,
     lng: 0.281,
-    googleRating: 3.8,
+    googleRating: null,
   },
   {
     id: 4,
@@ -53,43 +53,22 @@ export const SAMPLE_RESTAURANTS = [
     partnerRating: 5,
     notes: 'Sunday roast was outstanding. Massive portions!',
     visitDate: '2026-04-20',
-    group: 'friends',
+    group: null,
     images: [],
     lat: 51.478,
     lng: 0.332,
-    googleRating: 4.1,
+    googleRating: null,
   },
 ]
 
-export const GROUPS = [
-  {
-    id: 'couple',
-    name: 'Me & Sarah',
-    emoji: '❤️',
-    type: 'Couple',
-    members: ['You', 'Sarah'],
-    color: '#E8737A',
-    bgClass: 'bg-rose-light',
-    textClass: 'text-rose',
-  },
-  {
-    id: 'friends',
-    name: 'Friday Squad',
-    emoji: '🍻',
-    type: 'Friends',
-    members: ['You', 'James', 'Priya', 'Lena'],
-    color: '#7A9E7E',
-    bgClass: 'bg-sage-light',
-    textClass: 'text-sage',
-  },
-]
+export const GROUPS = []
 
 export const NEARBY = [
-  { name: 'Sakura Garden',    address: '2 Thames Rd, Grays',       cuisine: 'Japanese',   dist: '0.2 mi', googleRating: 4.6 },
-  { name: 'Spice Route',      address: '88 Bridge Rd, Grays',      cuisine: 'Indian',     dist: '0.5 mi', googleRating: 4.4 },
-  { name: 'Pizza Express',    address: 'Lakeside Way, Thurrock',    cuisine: 'Pizza',      dist: '1.1 mi', googleRating: 4.0 },
-  { name: "Nando's Thurrock", address: 'Lakeside Retail Park',      cuisine: 'Portuguese', dist: '1.3 mi', googleRating: 4.2 },
-  { name: 'Wagamama',         address: 'Lakeside Shopping Centre',  cuisine: 'Japanese',   dist: '1.5 mi', googleRating: 4.5 },
+  { name: 'Sakura Garden',    address: '2 Thames Rd, Grays',       cuisine: 'Japanese',   dist: '0.2 mi' },
+  { name: 'Spice Route',      address: '88 Bridge Rd, Grays',      cuisine: 'Indian',     dist: '0.5 mi' },
+  { name: 'Pizza Express',    address: 'Lakeside Way, Thurrock',    cuisine: 'Pizza',      dist: '1.1 mi' },
+  { name: "Nando's Thurrock", address: 'Lakeside Retail Park',      cuisine: 'Portuguese', dist: '1.3 mi' },
+  { name: 'Wagamama',         address: 'Lakeside Shopping Centre',  cuisine: 'Japanese',   dist: '1.5 mi' },
 ]
 
 export const CUISINES = [

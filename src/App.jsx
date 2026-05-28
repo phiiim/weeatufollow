@@ -1,10 +1,12 @@
-import { useState } from 'react'
-import { SAMPLE_RESTAURANTS, GROUPS, CUISINE_ICONS } from './data'
+import { useEffect, useState } from 'react'
+import { CUISINE_ICONS } from './data'
 import Stars from './components/Stars'
 import MapView from './components/MapView'
 import AICard from './components/AICard'
 import AddVisitModal from './components/AddVisitModal'
 import DetailModal from './components/DetailModal'
+import GroupModal from './components/GroupModal'
+import { createRestaurant, deleteRestaurant, getAppData, saveGroup, updateRestaurant } from './lib/api'
 
 const TABS = [
   { id: 'visits', icon: '🍽️', label: 'Visits' },
@@ -15,11 +17,44 @@ const TABS = [
 
 export default function App() {
   const [tab, setTab]               = useState('visits')
-  const [restaurants, setRestaurants] = useState(SAMPLE_RESTAURANTS)
+  const [restaurants, setRestaurants] = useState([])
+  const [groups, setGroups]         = useState([])
   const [filterGroup, setFilterGroup] = useState('all')
   const [search, setSearch]         = useState('')
   const [showAdd, setShowAdd]       = useState(false)
   const [selected, setSelected]     = useState(null)
+  const [groupModal, setGroupModal] = useState(null)
+  const [loading, setLoading]       = useState(true)
+  const [error, setError]           = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadData() {
+      try {
+        const data = await getAppData()
+        if (cancelled) return
+        setRestaurants(data.restaurants || [])
+        setGroups(data.groups || [])
+      } catch {
+        if (cancelled) return
+        setError('Could not load saved data from the backend.')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    loadData()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    if (filterGroup !== 'all' && !groups.some((group) => group.id === filterGroup)) {
+      setFilterGroup('all')
+    }
+  }, [groups, filterGroup])
 
   const filtered = restaurants.filter(
     (r) =>
@@ -32,8 +67,38 @@ export default function App() {
     ? (restaurants.reduce((a, r) => a + r.rating, 0) / restaurants.length).toFixed(1)
     : '—'
 
-  const handleSave   = (v)  => { setRestaurants((p) => [v, ...p]); setShowAdd(false) }
-  const handleDelete = (id) => { setRestaurants((p) => p.filter((r) => r.id !== id)); setSelected(null) }
+  const handleSave = async (restaurant) => {
+    const saved = await createRestaurant(restaurant)
+    setRestaurants((prev) => [saved, ...prev])
+    setShowAdd(false)
+  }
+
+  const handleDelete = async (id) => {
+    await deleteRestaurant(id)
+    setRestaurants((prev) => prev.filter((restaurant) => restaurant.id !== id))
+    setSelected(null)
+  }
+
+  const handleUpdate = async (updated) => {
+    const saved = await updateRestaurant(updated)
+    setRestaurants((prev) => prev.map((restaurant) => (restaurant.id === saved.id ? saved : restaurant)))
+    setSelected(saved)
+  }
+
+  const handleSaveGroup = async (group) => {
+    const saved = await saveGroup(group)
+    setGroups((prev) => {
+      const exists = prev.some((entry) => entry.id === saved.id)
+      return exists
+        ? prev.map((entry) => (entry.id === saved.id ? saved : entry))
+        : [...prev, saved]
+    })
+    setGroupModal(null)
+    return saved
+  }
+
+  const openNewGroup = () => setGroupModal({ mode: 'add', group: null })
+  const openEditGroup = (group) => setGroupModal({ mode: 'edit', group })
 
   return (
     <div className="font-body bg-cream min-h-screen max-w-lg mx-auto pb-20">
@@ -43,7 +108,7 @@ export default function App() {
         <div className="flex items-center justify-between mb-3.5">
           <div>
             <h1 className="font-display font-black text-[22px] text-brown tracking-tight leading-none">
-              I Eat <span className="text-orange">We</span> Follow
+              You Eat <span className="text-orange">I</span> Follow
             </h1>
             <p className="text-[12px] text-brown-light font-medium mt-0.5">
               {restaurants.length} places · avg {avg}★
@@ -78,6 +143,12 @@ export default function App() {
         {/* ────── VISITS ────── */}
         {tab === 'visits' && (
           <div className="animate-fade-up">
+            {error && (
+              <div className="card p-3 mb-3 text-sm text-red-600 bg-red-50 border-red-100">
+                {error}
+              </div>
+            )}
+
             {/* Search */}
             <div className="relative mb-2.5">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[15px] pointer-events-none">🔍</span>
@@ -91,7 +162,7 @@ export default function App() {
 
             {/* Filter pills */}
             <div className="flex gap-1.5 mb-3.5 overflow-x-auto pb-0.5">
-              {[['all', 'All 🍽️'], ['couple', '❤️ Couple'], ['friends', '👥 Friends']].map(([id, label]) => (
+              {[['all', 'All 🍽️'], ...groups.map((group) => [group.id, `${group.emoji} ${group.name}`])].map(([id, label]) => (
                 <button
                   key={id}
                   onClick={() => setFilterGroup(id)}
@@ -110,7 +181,7 @@ export default function App() {
             )}
 
             {filtered.map((r, i) => {
-              const group = GROUPS.find((g) => g.id === r.group)
+              const group = groups.find((g) => g.id === r.group)
               return (
                 <article
                   key={r.id}
@@ -164,12 +235,12 @@ export default function App() {
           <div className="animate-fade-up">
             <div className="card p-3.5 mb-3">
               <h2 className="font-display font-black text-lg text-brown mb-3">Food footprint 🗺️</h2>
-              <MapView restaurants={restaurants} />
+              <MapView restaurants={restaurants} groups={groups} />
             </div>
 
             {/* Stats */}
             <div className="grid grid-cols-3 gap-2.5 mb-3">
-              {[['🍽️', restaurants.length, 'Visited'], ['⭐', avg, 'Avg rating'], ['👥', GROUPS.length, 'Groups']].map(([icon, val, label]) => (
+              {[['🍽️', restaurants.length, 'Visited'], ['⭐', avg, 'Avg rating'], ['👥', groups.length, 'Groups']].map(([icon, val, label]) => (
                 <div key={label} className="card p-3 text-center">
                   <span className="text-xl">{icon}</span>
                   <p className="font-display font-black text-[22px] text-brown mt-0.5">{val}</p>
@@ -206,7 +277,19 @@ export default function App() {
         {/* ────── GROUPS ────── */}
         {tab === 'groups' && (
           <div className="animate-fade-up">
-            {GROUPS.map((g) => {
+            <div className="flex justify-end mb-3">
+              <button onClick={openNewGroup} className="btn-orange px-4 py-2 text-sm">
+                + New group
+              </button>
+            </div>
+
+            {groups.length === 0 && (
+              <div className="card p-4 text-center text-sm text-brown-light mb-3.5">
+                No groups yet. Create your first group to start saving shared reviews.
+              </div>
+            )}
+
+            {groups.map((g) => {
               const gr  = restaurants.filter((r) => r.group === g.id)
               const avg = gr.length
                 ? (gr.reduce((a, r) => a + r.rating, 0) / gr.length).toFixed(1) : '—'
@@ -228,6 +311,12 @@ export default function App() {
                       <h3 className="font-display font-black text-[18px] text-brown">{g.name}</h3>
                       <p className="text-xs text-brown-light">{g.type} · {g.members.join(', ')}</p>
                     </div>
+                    <button
+                      onClick={() => openEditGroup(g)}
+                      className="ml-auto text-xs font-bold text-orange bg-orange-pale px-3 py-1.5 rounded-full"
+                    >
+                      Edit
+                    </button>
                   </div>
 
                   {/* Stats */}
@@ -322,8 +411,20 @@ export default function App() {
       </nav>
 
       {/* ── MODALS ── */}
-      {showAdd  && <AddVisitModal onSave={handleSave}  onClose={() => setShowAdd(false)} />}
-      {selected && <DetailModal  restaurant={selected} onClose={() => setSelected(null)} onDelete={handleDelete} />}
+      {showAdd  && <AddVisitModal groups={groups} onCreateGroup={handleSaveGroup} onSave={handleSave}  onClose={() => setShowAdd(false)} />}
+      {selected && <DetailModal  restaurant={selected} groups={groups} onClose={() => setSelected(null)} onDelete={handleDelete} onUpdate={handleUpdate} />}
+      {groupModal && (
+        <GroupModal
+          group={groupModal.group}
+          onClose={() => setGroupModal(null)}
+          onSave={handleSaveGroup}
+        />
+      )}
+      {loading && (
+        <div className="fixed inset-0 bg-white/70 z-[70] flex items-center justify-center text-brown font-bold">
+          Loading saved data…
+        </div>
+      )}
     </div>
   )
 }
@@ -335,7 +436,7 @@ function GroupBadge({ group }) {
       className="absolute top-2 left-2 pill bg-white/92"
       style={{ color: group.color }}
     >
-      {group.id === 'couple' ? '❤️' : '👥'} {group.name}
+      {group.emoji || '👥'} {group.name}
     </div>
   )
 }

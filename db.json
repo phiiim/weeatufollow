@@ -1,0 +1,20 @@
+{
+  "restaurants": [
+    {
+      "name": "Sense",
+      "address": "Sense, 80, Claypath, City of Durham, Durham, County Durham, North East, England, DH1 1QT, United Kingdom",
+      "cuisine": "Chinese",
+      "rating": 4,
+      "group": null,
+      "notes": "it was alright",
+      "visitDate": "2026-05-28",
+      "images": [],
+      "lat": 54.7781871,
+      "lng": -1.5723346,
+      "id": 1780005936620,
+      "partnerRating": null,
+      "googleRating": null
+    }
+  ],
+  "groups": []
+}
